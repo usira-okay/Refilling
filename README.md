@@ -102,7 +102,7 @@ PowerShell 7 與 agent-dev 排在清單前兩位，使用 Maple Mono NF CN，並
 | `Set-SSH.ps1` | 配置 SSH 金鑰與 ssh-agent |
 | `Windows Button.ps1` | 隱藏關機與睡眠按鈕 |
 | `set-asus-ime.ps1` | 設定已安裝的華碩注音輸入法；安裝由第 2 階段的 Store 套件處理 |
-| `Setup AI Environment.ps1` | 安裝 Claude Code、Codex、GitHub Copilot、Antigravity，透過 npx 安裝 skills，並將 `AGENTS.md` 覆寫至各 CLI 全域指令檔 |
+| `Setup AI Environment.ps1` | 安裝 Claude Code、Codex、GitHub Copilot、Antigravity，透過 npx 安裝 skills，並將 `Optional/global-instructions.md` 覆寫至各 CLI 全域指令檔 |
 
 遠端桌面連接埠必須是 `1–65535` 的整數，驗證通過後才會更新登錄檔及防火牆。TCP、UDP 規則皆允許 **Private 與 Public** 網路；完成後需重新啟動電腦，腳本會顯示提醒。[Microsoft 改埠說明](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/change-listening-port)
 
