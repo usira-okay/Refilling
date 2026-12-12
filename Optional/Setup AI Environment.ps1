@@ -2,9 +2,9 @@
 $projectRoot = Split-Path -LiteralPath $PSScriptRoot
 if (-not (. (Join-Path $projectRoot 'Common.ps1') -CallerPath $PSCommandPath -SkipAdminCheck)) { return }
 
-$instructionSource = Join-Path $projectRoot 'AGENTS.md'
+$instructionSource = Join-Path $PSScriptRoot 'global-instructions.md'
 if (-not (Test-Path -LiteralPath $instructionSource -PathType Leaf)) {
-    throw "找不到專案的 AGENTS.md：$instructionSource"
+    throw "找不到全域指令範本檔：$instructionSource"
 }
 foreach ($command in @('npx', 'winget')) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
@@ -33,7 +33,7 @@ $skillSources = @(
     @{ Repo = 'github/awesome-copilot'; Skills = @('copilot-sdk') }
     @{ Repo = 'dotnet/skills'; Skills = @('dotnet-webapi') }
     @{ Repo = 'DietrichGebert/ponytail'; Skills = @('*') }
-    @{ Repo = 'mattpocock/skills'; Skills = @('grilling') }
+    @{ Repo = 'usira-okay/mattpocock-skills'; Skills = @('grilling') }
     @{ Repo = 'usira-okay/skills'; Skills = @('*') }
 )
 $skillAgents = @('claude-code', 'codex', 'github-copilot')
@@ -42,7 +42,7 @@ $skillAgents = @('claude-code', 'codex', 'github-copilot')
 $agentsSkillsPath = Join-Path $env:USERPROFILE '.agents/skills'
 $antigravitySkillsPath = Join-Path $env:USERPROFILE '.gemini/config/skills'
 
-# 各 AI CLI 的全域指令檔，內容皆來自專案根目錄的 AGENTS.md
+# 各 AI CLI 的全域指令檔，內容皆來自 Optional/global-instructions.md
 $instructionTargets = @(
     (Join-Path $env:USERPROFILE '.copilot/copilot-instructions.md')
     (Join-Path $env:USERPROFILE '.claude/CLAUDE.md')
@@ -101,7 +101,7 @@ Get-ChildItem -LiteralPath $agentsSkillsPath -Force | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $antigravitySkillsPath -Recurse -Force
 }
 
-Write-Host '同步 AGENTS.md'
+Write-Host '同步全域指令檔'
 
 foreach ($target in $instructionTargets) {
     [System.IO.Directory]::CreateDirectory((Split-Path -LiteralPath $target)) | Out-Null
