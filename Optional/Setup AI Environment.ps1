@@ -34,7 +34,7 @@ $skillSources = @(
     @{ Repo = 'dotnet/skills'; Skills = @('dotnet-webapi') }
     @{ Repo = 'DietrichGebert/ponytail'; Skills = @('*') }
     @{ Repo = 'usira-okay/mattpocock-skills'; Skills = @('grilling') }
-    @{ Repo = 'usira-okay/skills'; Skills = @('*') }
+    @{ Repo = 'usira-okay/skills'; Skills = @('copse') }
 )
 $skillAgents = @('claude-code', 'codex', 'github-copilot')
 
