@@ -1,10 +1,10 @@
 # Refilling
 
-Windows 開發環境佈建腳本。依序完成系統設定、應用程式安裝、Node.js、Git、PowerShell 個人環境與 Windows Terminal 設定。
+Windows 開發環境佈建腳本。依序完成系統設定、應用程式安裝、Node.js、Python、Git、PowerShell 個人環境與 Windows Terminal 設定。
 
 ## 支援範圍
 
-- **Windows**，具備管理員權限及網路連線。
+- **Windows Pro／Enterprise／Education**（第 1 階段需啟用 Hyper-V 與 Windows Sandbox 虛擬化功能），具備管理員權限及網路連線。
 - 所有佈建腳本均可由內建 **Windows PowerShell 5.1** 或 **PowerShell 7** 執行。第 0 階段仍安裝 PowerShell 7，供日常 Terminal、快捷鍵，以及模組安裝、Terminal 設定與 AI 遠端安裝器子程序使用。
 - 本流程以首次佈建為目標。失敗時停止並顯示錯誤；請確認原因後再執行，沒有整批復原或從中斷處自動續跑的機制。
 
@@ -29,12 +29,12 @@ Windows 開發環境佈建腳本。依序完成系統設定、應用程式安裝
 
    第 1、2 階段會自行開啟管理員視窗；請等該視窗中的腳本完成。第 1 階段只有輸入大寫 `Y` 才立即重新啟動，其他輸入都保留工作階段；如略過，請自行儲存工作並重新啟動後再進行第 2 階段。
 
-4. 依序執行以下階段，每個階段完成後才繼續。第 2 階段安裝工具、第 3 階段安裝 Scoop、第 4 階段切換 Node.js 後，重新開啟一般權限的 PowerShell，讓後續命令取得新的 PATH。
+4. 依序執行以下階段，每個階段完成後才繼續。第 2 階段安裝工具、第 3 階段安裝 Scoop、第 4 階段以 fnm 設定預設 LTS 版 Node.js 後，重新開啟一般權限的 PowerShell，讓後續命令取得新的 PATH。
 
    ```powershell
-   & '.\2 - Install Applications (Winget & Chocolatey).ps1'
+   & '.\2 - Install Applications (Winget).ps1'
    & '.\3 - Install Applications (Scoop).ps1'
-   & '.\4 - nvm.ps1'
+   & '.\4 - fnm.ps1'
    & '.\5 - Other Install And Settings.ps1'
    ```
 
@@ -48,33 +48,33 @@ Windows 開發環境佈建腳本。依序完成系統設定、應用程式安裝
 | --- | --- | --- |
 | `0 - Set ExecutionPolicy - 手動執行.ps1` | 設定執行原則、引導 WinGet 與 PowerShell 7 | 一般權限，安裝程式可能要求提權 |
 | `1 - Set System.ps1` | 繁中／英文鍵盤、電源、剪貼簿、Print Screen、Explorer、長路徑、WSL2／Hyper-V／Sandbox | 自動提權；確認後才重新啟動 |
-| `2 - Install Applications (Winget & Chocolatey).ps1` | WinGet 應用清單、Visual Studio C++ Build Tools、Chocolatey 的 FileZilla | 自動提權 |
+| `2 - Install Applications (Winget).ps1` | WinGet 應用清單、Visual Studio Build Tools | 自動提權 |
 | `3 - Install Applications (Scoop).ps1` | Scoop、Maple Mono NF CN 字型、oh-my-posh | 一般權限 |
-| `4 - nvm.ps1` | NVM 安裝及切換最新版 Node.js | 一般權限；NVM 建立連結時可能要求提權 |
-| `5 - Other Install And Settings.ps1` | NuGet、dotnet-ef、登入啟動、Git、PSReadLine、Terminal-Icons、個人 Profile、Terminal、git_worktree_copse、Yarn | 一般權限 |
+| `4 - fnm.ps1` | 以 fnm 安裝最新 LTS 版 Node.js 並寫入使用者預設 PATH | 一般權限 |
+| `5 - Other Install And Settings.ps1` | NuGet 來源、dotnet-ef、uv 預設 Python、登入啟動、Git、PSReadLine、Terminal-Icons、個人 Profile、Terminal、git_worktree_copse | 一般權限 |
 
 `Common.ps1`、`Test-Admin.ps1`、`ScriptHelpers.ps1` 與 `TerminalSettings.ps1` 是內部共用函式，不需自行執行。外部程式失敗會回報命令與結束碼並停止後續流程；DISM 的 `3010` 視為成功且需要重新啟動。
 
 ### 套件來源
 
-目前由 Chocolatey 安裝的套件已依來源可用性調整：
+第 2 階段統一透過 WinGet（`Winget Package/Tools.json` 與 `Microsoft.VisualStudio.BuildTools`）安裝，不再依賴 Chocolatey：
 
 | 程式 | 安裝來源 | 套件 |
 | --- | --- | --- |
 | FFmpeg | WinGet community | `Gyan.FFmpeg` |
 | AutoHotkey | WinGet community | `AutoHotkey.AutoHotkey`，不指定版本，使用來源最新可用版本 |
+| Argus | WinGet community | `Ray-lea.Argus`，取代舊有 CoreTemp；背景常駐與接管工作管理員由其首次啟動精靈設定 |
+| WinSCP | WinGet community | `WinSCP.WinSCP`，取代不在 WinGet 套件庫中的 FileZilla |
+| fnm／uv | WinGet community | `Schniz.fnm`、`astral-sh.uv`，分別管理 Node.js 與 Python |
 | LINE 桌面版 | WinGet Microsoft Store | `XPFCC4CD725961` |
-| FileZilla Client | Chocolatey | `filezilla` |
 
-FileZilla Client 不在 WinGet community 套件庫中，因此保留 Chocolatey。[WinGet 官方排除清單](https://github.com/microsoft/winget-pkgs/blob/master/.github/policies/flaggedPackages.yml)
-
-套件清單位於 `Winget Package/Tools.json`。來源、版本或架構沒有相符套件時，才選用 Chocolatey；網路、下載或安裝失敗會停止，**不會自動改用另一個套件管理器重試**。新增套件時應先查證來源再修改清單。
+套件清單位於 `Winget Package/Tools.json`。網路、下載或安裝失敗會停止，**不會自動改用另一個套件管理器重試**。新增套件時應先查證來源再修改清單。
 
 ### 個人環境與 Terminal
 
-第 5 階段會將 v2 腳本複製至目前使用者的 Startup，並從實際安裝位置建立 PowerToys 捷徑；不再建立 Flameshot 捷徑。
+第 5 階段會透過 `uv` 安裝最新穩定版 Python 設為全域預設並更新使用者 `PATH`；同時將 AutoHotkey v2 腳本複製至目前使用者的 Startup，並從實際安裝位置建立 PowerToys 捷徑（不再建立 Flameshot 捷徑，也不為 Argus 建立 Startup 捷徑）。
 
-個人 Profile 位於 `$env:USERPROFILE\Microsoft.PowerShell_profile.ps1`。現有 Profile 會先備份；內容包含 oh-my-posh、Terminal-Icons、Docker、worktree 與原有 AI CLI 快捷函式。第 5 階段會透過 PowerShell 7 子程序安裝其使用者模組，並在新工作階段載入 Profile 時啟用歷史預測，避免使用 5.1 已載入的舊版 PSReadLine。
+第 4 階段會將 `fnm` 的 `aliases\default` 寫入使用者永久 `PATH`，供未載入 PowerShell 7 Profile 的工具與腳本使用；個人 Profile 位於 `$env:USERPROFILE\Microsoft.PowerShell_profile.ps1`，現有 Profile 會先備份，內容包含 oh-my-posh、Terminal-Icons、`fnm env --use-on-cd`（進入專案目錄自動依 `.nvmrc`／`.node-version` 切換 Node.js）、Docker、worktree 與支援參數轉發的 AI CLI 快捷函式。第 5 階段會透過 PowerShell 7 子程序安裝其使用者模組，並在新工作階段載入 Profile 時啟用歷史預測，避免使用 5.1 已載入的舊版 PSReadLine。
 
 Terminal 使用穩定版 `Microsoft.WindowsTerminal_8wekyb3d8bbwe` 的 `LocalState\settings.json`，支援首次尚未產生設定檔的情況。從 5.1 執行時會交由 PowerShell 7 子程序讀寫，保留含註解的 JSONC 支援。更新前先驗證 JSON 與必要結構，保存原始備份，再寫入完整的新設定。損壞或不相容的結構會停止，不會以空設定覆蓋。
 

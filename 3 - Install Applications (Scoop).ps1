@@ -10,6 +10,12 @@ if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
     throw '找不到 config.ps1，請先複製 config.example.ps1 為 config.ps1 並填入個人資訊。'
 }
 . $configPath
+if ([string]::IsNullOrWhiteSpace($Config['ScoopCachePath'])) {
+    throw 'config.ps1 的 ScoopCachePath 不可為空白。'
+}
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw '找不到 git，請先完成第 2 階段，再重新開啟一般權限的 PowerShell。'
+}
 
 Write-Host '透過 Scoop 安裝應用程式'
 

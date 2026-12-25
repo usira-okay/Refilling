@@ -23,7 +23,7 @@ Write-Host '設定 AI 環境'
 # AI CLI 安裝清單：Command 為安裝後的執行檔名稱，已存在就跳過
 $cliInstallers = @(
     @{ Name = 'Claude Code'; Command = 'claude'; PackageId = 'Anthropic.ClaudeCode' }
-    @{ Name = 'Codex'; Command = 'codex'; InstallerUri = 'https://chatgpt.com/codex/install.ps1' }
+    @{ Name = 'Codex'; Command = 'codex'; PackageId = 'OpenAI.Codex' }
     @{ Name = 'GitHub Copilot'; Command = 'copilot'; PackageId = 'GitHub.Copilot' }
     @{ Name = 'Antigravity'; Command = 'agy'; InstallerUri = 'https://antigravity.google/cli/install.ps1' }
 )
@@ -36,11 +36,7 @@ $skillSources = @(
     @{ Repo = 'usira-okay/mattpocock-skills'; Skills = @('grilling') }
     @{ Repo = 'usira-okay/skills'; Skills = @('copse') }
 )
-$skillAgents = @('claude-code', 'codex', 'github-copilot')
-
-# Antigravity 不讀 ~/.agents/skills，需另外複製一份到它的全域 skills 資料夾
-$agentsSkillsPath = Join-Path $env:USERPROFILE '.agents/skills'
-$antigravitySkillsPath = Join-Path $env:USERPROFILE '.gemini/config/skills'
+$skillAgents = @('claude-code', 'codex', 'github-copilot', 'antigravity')
 
 # 各 AI CLI 的全域指令檔，內容皆來自 Optional/global-instructions.md
 $instructionTargets = @(
@@ -92,13 +88,6 @@ foreach ($source in $skillSources) {
     $skillArgs = $source.Skills | ForEach-Object { '--skill', $_ }
     $arguments = @('-y', 'skills', 'add', $source.Repo) + $skillArgs + $agentArgs + @('-g', '-y', '--copy')
     Invoke-ExternalCommand -FilePath npx -ArgumentList $arguments
-}
-
-Write-Host '複製 Skills 至 Antigravity'
-
-[System.IO.Directory]::CreateDirectory($antigravitySkillsPath) | Out-Null
-Get-ChildItem -LiteralPath $agentsSkillsPath -Force | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination $antigravitySkillsPath -Recurse -Force
 }
 
 Write-Host '同步全域指令檔'

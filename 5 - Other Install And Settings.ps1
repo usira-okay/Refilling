@@ -11,7 +11,7 @@ foreach ($name in @('GitName', 'GitEmail')) {
         throw "config.ps1 的 $name 不可為空白。"
     }
 }
-foreach ($command in @('pwsh', 'dotnet', 'git', 'npx', 'npm', 'oh-my-posh')) {
+foreach ($command in @('pwsh', 'dotnet', 'git', 'fnm', 'npx', 'uv', 'oh-my-posh')) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
         throw "找不到 $command，請先完成第 0–4 階段，再重新開啟一般權限的 PowerShell。"
     }
@@ -26,7 +26,9 @@ $settingsPath = Join-Path $env:LOCALAPPDATA "Packages/$terminalPackage/LocalStat
 
 Write-Host '安裝工具與設定個人環境'
 Add-RefillingNuGetSource
-Invoke-ExternalCommand -FilePath dotnet -ArgumentList @('tool', 'install', '--global', 'dotnet-ef')
+Invoke-ExternalCommand -FilePath dotnet -ArgumentList @('tool', 'update', '--global', 'dotnet-ef')
+Invoke-ExternalCommand -FilePath uv -ArgumentList @('python', 'install', '--default')
+Invoke-ExternalCommand -FilePath uv -ArgumentList @('python', 'update-shell')
 
 Invoke-ExternalCommand -FilePath npx -ArgumentList @('-y', '@willh/git-setup', '--name', $Config.GitName, '--email', $Config.GitEmail)
 Invoke-ExternalCommand -FilePath git -ArgumentList @('config', '--global', '--add', 'safe.directory', '*')
@@ -65,6 +67,7 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH\gmay.omp.json" | Invoke-Exp
 Import-Module PSReadLine
 Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
 Import-Module Terminal-Icons
+fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
 
 function de {
     <# .SYNOPSIS 進入指定 Docker 容器的互動式 Shell。 #>
@@ -92,35 +95,34 @@ Set-Alias -Name wt -Value Invoke-Copse
 function c
 {
     <# .SYNOPSIS 以既有個人偏好啟動 Copilot。 #>
-    copilot --yolo
+    copilot --yolo @args
 }
 
 function a
 {
     <# .SYNOPSIS 以既有個人偏好啟動 Antigravity。 #>
-    agy --dangerously-skip-permissions
+    agy --dangerously-skip-permissions @args
 }
 
 function cc
 {
     <# .SYNOPSIS 以既有個人偏好啟動 Claude Code。 #>
-    claude --allow-dangerously-skip-permissions --dangerously-skip-permissions
+    claude --allow-dangerously-skip-permissions --dangerously-skip-permissions @args
 }
 
 function co
 {
     <# .SYNOPSIS 以既有個人偏好啟動 Codex。 #>
-    codex --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust
+    codex --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust @args
 }
 '@
 [System.IO.File]::WriteAllText($profilePath, $profileContent, [System.Text.UTF8Encoding]::new($true))
 
 if (Get-Command cargo -ErrorAction SilentlyContinue) {
-    Invoke-ExternalCommand -FilePath cargo -ArgumentList @('install', 'git_worktree_copse')
+    Invoke-ExternalCommand -FilePath cargo -ArgumentList @('install', 'git_worktree_copse', '--locked')
 } else {
     Write-Warning 'Cargo 未安裝，跳過 git_worktree_copse 安裝。'
 }
-Invoke-ExternalCommand -FilePath npm -ArgumentList @('install', '-g', 'yarn')
 
 # Profile 與工具準備完成後，才建立會使用它們的登入啟動與 Terminal 設定。
 $startupPath = [Environment]::GetFolderPath('Startup')
