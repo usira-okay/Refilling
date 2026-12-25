@@ -61,3 +61,67 @@ function Get-RefillingPowerToysPath {
     }
     throw '找不到 PowerToys.exe，請確認第 2 階段的 PowerToys 安裝已完成。'
 }
+
+function Add-RefillingUserPathEntry {
+    <# .SYNOPSIS 將指定目錄置於目前使用者 PATH 前端並保留未展開環境變數，供未載入 Profile 的程序使用。 #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [string] $PathEntry
+    )
+
+    $normalizedTarget = [Environment]::ExpandEnvironmentVariables($PathEntry).TrimEnd('\', '/')
+    $envKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+    if ($null -eq $envKey) {
+        $envKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+    }
+    $updated = $false
+    try {
+        $rawPath = [string]$envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        $entries = @($rawPath -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        $alreadyExists = $false
+        foreach ($entry in $entries) {
+            $expandedEntry = [Environment]::ExpandEnvironmentVariables($entry.Trim()).TrimEnd('\', '/')
+            if ([string]::Equals($expandedEntry, $normalizedTarget, [StringComparison]::OrdinalIgnoreCase)) {
+                $alreadyExists = $true
+                break
+            }
+        }
+        if (-not $alreadyExists) {
+            $newRawPath = (@($PathEntry) + $entries) -join ';'
+            $envKey.SetValue('Path', $newRawPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
+            $updated = $true
+        }
+    } finally {
+        $envKey.Dispose()
+    }
+
+    $processEntries = @($env:Path -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    $inProcessPath = $false
+    foreach ($entry in $processEntries) {
+        $expandedEntry = [Environment]::ExpandEnvironmentVariables($entry.Trim()).TrimEnd('\', '/')
+        if ([string]::Equals($expandedEntry, $normalizedTarget, [StringComparison]::OrdinalIgnoreCase)) {
+            $inProcessPath = $true
+            break
+        }
+    }
+    if (-not $inProcessPath) {
+        $env:Path = "$PathEntry;$env:Path"
+    }
+
+    if ($updated) {
+        if (-not ('Refilling.EnvironmentBroadcast' -as [type])) {
+            Add-Type -Namespace Refilling -Name EnvironmentBroadcast -MemberDefinition @'
+[DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern IntPtr SendMessageTimeout(
+    IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam,
+    uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+'@
+        }
+        $result = [UIntPtr]::Zero
+        [Refilling.EnvironmentBroadcast]::SendMessageTimeout(
+            [IntPtr]0xffff, 0x001A, [UIntPtr]::Zero, 'Environment', 0x0002, 5000, [ref]$result
+        ) | Out-Null
+    }
+}

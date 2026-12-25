@@ -27,7 +27,7 @@
 		{
 			"Packages": [
 				{
-					"PackageIdentifier": "CoreyButler.NVMforWindows"
+					"PackageIdentifier": "Schniz.fnm"
 				},
 				{
 					"PackageIdentifier": "Google.Chrome"
@@ -66,7 +66,7 @@
 					"PackageIdentifier": "ShareX.ShareX"
 				},
 				{
-					"PackageIdentifier": "ALCPU.CoreTemp"
+					"PackageIdentifier": "Ray-lea.Argus"
 				},
 				{
 					"PackageIdentifier": "Ookla.Speedtest.Desktop"
@@ -103,7 +103,7 @@
 				},
 				{
 					"//comment": "for vscode plantuml extension",
-					"PackageIdentifier": "Microsoft.OpenJDK.21"
+					"PackageIdentifier": "Microsoft.OpenJDK.25"
 				},
 				{
 					"//comment": "for vscode plantuml extension",
@@ -111,9 +111,6 @@
 				},
 				{
 					"PackageIdentifier": "Obsidian.Obsidian"
-				},
-				{
-					"PackageIdentifier": "Microsoft.NuGet"
 				},
 				{
 					"PackageIdentifier": "NordSecurity.NordPass"
@@ -134,19 +131,19 @@
 					"PackageIdentifier": "Microsoft.Coreutils"
 				},
 				{
-					"PackageIdentifier": "Microsoft.DotNet.SDK.8"
-				},
-				{
-					"PackageIdentifier": "Microsoft.DotNet.SDK.9"
-				},
-				{
 					"PackageIdentifier": "Microsoft.DotNet.SDK.10"
+				},
+				{
+					"PackageIdentifier": "Microsoft.DotNet.SDK.11"
 				},
 				{
 					"PackageIdentifier": "SlackTechnologies.Slack"
 				},
 				{
-					"PackageIdentifier": "Python.Python.3.11"
+					"PackageIdentifier": "astral-sh.uv"
+				},
+				{
+					"PackageIdentifier": "WinSCP.WinSCP"
 				}
 			],
 			"SourceDetails": {
