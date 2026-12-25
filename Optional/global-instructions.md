@@ -12,8 +12,9 @@
   2. **高雜訊探索隔離**：跨模組大規模搜尋、長篇日誌排查或獨立研究需隔離 Context Window。
 - **委派邊界與驗收**：主 Agent 須提供明確的目標、範圍、限制、輸入與預期產出，並負責整合與驗證 SubAgent 結果；若指定 SubAgent 不可用或能力不足，自動改用能力相當／更高的替代方案或由主 Agent 直接執行。
 
-### 任務驗證與 Git Commit 規範
+### Git Worktree、任務驗證與 Commit 規範
 
+- **Worktree 隔離（Copse 優先）**：當任務需異動受 Git 版控的檔案且使用者未另外指示時，若當前仍位於主工作樹（尚未處於任務專屬的 linked worktree）且非直接延續當前未提交變更，優先依 `copse` skill（`copse`／`git_worktree_copse`）建立帶語意化新分支（`--new-branch`；若原分支或需求含 `VSTS\d+` 須保留該編號以避免 detached HEAD 及分支前綴遺失）的獨立 worktree，並於該 worktree 內完成修改與驗證。交付時須回報實際 worktree 路徑與分支名稱，未獲指示前不自動合併或刪除 worktree；純唯讀查詢／審查、已處於目標 linked worktree（含 SubAgent 獲指派之工作目錄），或環境未安裝 `copse`（不自行安裝，退回原工作樹處理並提示）時免新建 worktree。
 - **完成驗證**：任務交付前，由當前執行 Agent 依序完成該專案適用的**建置／語法／靜態檢查**與**自動化測試**；若驗證失敗，必須先修復並重新驗證至全數通過。無自動化測試框架的專案（如系統佈建腳本、設定與基礎設施專案）依其靜態／語法檢查與驗收清單驗證，不強行引入測試框架。
 - **按需 Commit**：**僅在使用者明確要求提交（或指定自動交付流程）時才執行 `git commit`**；嚴禁在建置／檢查或適用測試未全數通過前先行提交變更。
 - **分支前綴規則**：執行 `git commit` 前須檢查當前分支名稱；若分支名稱任意位置包含 `VSTS\d+`（區分大小寫，如 `VSTS1234`、`feature/VSTS567-login`），commit message 必須以 `<VSTS編號> - <描述>` 為前綴；不符合時不加前綴（無須為此額外載入外部 commit skill）。Commit message 可使用英文或正體中文（須符合專案慣例）。
